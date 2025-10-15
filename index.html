@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Stok Bahan Dapur & Minuman</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3498db;
+      --secondary: #2ecc71;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary), #2980b9);
+      color: white;
+      padding: 20px 0;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow);
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .logo i {
+      font-size: 2.5rem;
+    }
+    
+    .logo h1 {
+      font-size: 1.8rem;
+    }
+    
+    .stats {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .stat-card {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-align: center;
+      backdrop-filter: blur(5px);
+    }
+    
+    .stat-card h3 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+    
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 20px;
+    }
+    
+    .sidebar {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    
+    .sidebar h2 {
+      margin-bottom: 20px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--light);
+      padding-bottom: 10px;
+    }
+    
+    .category-list {
+      list-style: none;
+    }
+    
+    .category-list li {
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .category-list li:hover {
+      background-color: var(--light);
+    }
+    
+    .category-list li.active {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .content {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .content-header h2 {
+      color: var(--dark);
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background-color: #2980b9;
+    }
+    
+    .btn-success {
+      background-color: var(--secondary);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background-color: #27ae60;
+    }
+    
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background-color: #c0392b;
+    }
+    
+    .btn-warning {
+      background-color: var(--warning);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      background-color: #d35400;
+    }
+    
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th,
+    td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    th {
+      background-color: var(--light);
+      font-weight: 600;
+    }
+    
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+    
+    .stock-low {
+      color: var(--danger);
+      font-weight: 600;
+    }
+    
+    .stock-medium {
+      color: var(--warning);
+      font-weight: 600;
+    }
+    
+    .stock-high {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .modal-header h2 {
+      color: var(--primary);
+    }
+    
+    .close {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #aaa;
+    }
+    
+    .close:hover {
+      color: var(--dark);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .search-box {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 10px 15px 10px 40px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    
+    .search-box i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #777;
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: #ddd;
+    }
+    
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-utensils"></i>
+          <h1>Manajemen Stok Dapur & Minuman</h1>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <h3 id="total-items">0</h3>
+            <p>Total Barang</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="low-stock">0</h3>
+            <p>Stok Rendah</p>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <div class="main-content">
+      <div class="sidebar">
+        <h2>Kategori</h2>
+        <ul class="category-list">
+          <li class="active" data-category="all"><i class="fas fa-list"></i> Semua Barang</li>
+          <li data-category="dapur"><i class="fas fa-carrot"></i> Bahan Dapur</li>
+          <li data-category="minuman"><i class="fas fa-wine-bottle"></i> Minuman</li>
+          <li data-category="low"><i class="fas fa-exclamation-triangle"></i> Stok Rendah</li>
+        </ul>
+      </div>
+      
+      <div class="content">
+        <div class="content-header">
+          <h2>Daftar Stok Barang</h2>
+          <button class="btn btn-primary" id="add-item-btn">
+            <i class="fas fa-plus"></i> Tambah Barang
+          </button>
+        </div>
+        
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="search-input" placeholder="Cari barang...">
+        </div>
+        
+        <div class="table-container">
+          <table id="items-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Stok</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="items-table-body">
+              <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div id="empty-state" class="empty-state" style="display: none;">
+          <i class="fas fa-box-open"></i>
+          <h3>Tidak ada barang</h3>
+          <p>Silakan tambah barang baru untuk mengelola stok</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal Tambah/Edit Barang -->
+  <div class="modal" id="item-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Tambah Barang Baru</h2>
+        <span class="close">&times;</span>
+      </div>
+      <form id="item-form">
+        <div class="form-group">
+          <label for="item-name">Nama Barang</label>
+          <input type="text" id="item-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="item-category">Kategori</label>
+          <select id="item-category" class="form-control" required>
+            <option value="">Pilih Kategori</option>
+            <option value="dapur">Bahan Dapur</option>
+            <option value="minuman">Minuman</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="item-stock">Stok</label>
+          <input type="number" id="item-stock" class="form-control" min="0" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="cancel-btn">Batal</button>
+          <button type="submit" class="btn btn-success" id="save-btn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    // Data contoh
+    let items = [
+      { id: 1, name: "Gula Pasir", category: "dapur", stock: 15 },
+      { id: 2, name: "Tepung Terigu", category: "dapur", stock: 8 },
+      { id: 3, name: "Minyak Goreng", category: "dapur", stock: 5 },
+      { id: 4, name: "Kopi", category: "minuman", stock: 20 },
+      { id: 5, name: "Teh Celup", category: "minuman", stock: 12 },
+      { id: 6, name: "Susu UHT", category: "minuman", stock: 3 },
+      { id: 7, name: "Garam", category: "dapur", stock: 25 },
+      { id: 8, name: "Beras", category: "dapur", stock: 2 }
+    ];
+    
+    // Elemen DOM
+    const itemsTableBody = document.getElementById('items-table-body');
+    const emptyState = document.getElementById('empty-state');
+    const totalItemsEl = document.getElementById('total-items');
+    const lowStockEl = document.getElementById('low-stock');
+    const searchInput = document.getElementById('search-input');
+    const categoryItems = document.querySelectorAll('.category-list li');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const itemModal = document.getElementById('item-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const itemForm = document.getElementById('item-form');
+    const itemName = document.getElementById('item-name');
+    const itemCategory = document.getElementById('item-category');
+    const itemStock = document.getElementById('item-stock');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const closeBtn = document.querySelector('.close');
+    
+    let currentCategory = 'all';
+    let currentSearch = '';
+    let editingItemId = null;
+    
+    // Fungsi untuk merender tabel
+    function renderItems() {
+      let filteredItems = items;
+      
+      // Filter berdasarkan kategori
+      if (currentCategory !== 'all') {
+        if (currentCategory === 'low') {
+          filteredItems = items.filter(item => item.stock < 10);
+        } else {
+          filteredItems = items.filter(item => item.category === currentCategory);
+        }
+      }
+      
+      // Filter berdasarkan pencarian
+      if (currentSearch) {
+        filteredItems = filteredItems.filter(item =>
+          item.name.toLowerCase().includes(currentSearch.toLowerCase())
+        );
+      }
+      
+      // Update statistik
+      updateStats();
+      
+      // Kosongkan tabel
+      itemsTableBody.innerHTML = '';
+      
+      // Tampilkan empty state jika tidak ada item
+      if (filteredItems.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      // Isi tabel dengan data
+      filteredItems.forEach((item, index) => {
+        const row = document.createElement('tr');
+        
+        // Tentukan kelas stok
+        let stockClass = 'stock-high';
+        if (item.stock < 5) {
+          stockClass = 'stock-low';
+        } else if (item.stock < 10) {
+          stockClass = 'stock-medium';
+        }
+        
+        // Tentukan status stok
+        let status = 'Cukup';
+        if (item.stock < 5) {
+          status = 'Kritis';
+        } else if (item.stock < 10) {
+          status = 'Menipis';
+        }
+        
+        row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td>${item.category === 'dapur' ? 'Bahan Dapur' : 'Minuman'}</td>
+                    <td class="${stockClass}">${item.stock}</td>
+                    <td>${status}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-warning edit-btn" data-id="${item.id}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-danger delete-btn" data-id="${item.id}">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+        
+        itemsTableBody.appendChild(row);
+      });
+      
+      // Tambahkan event listener untuk tombol edit dan hapus
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => editItem(parseInt(btn.getAttribute('data-id'))));
+      });
+      
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => deleteItem(parseInt(btn.getAttribute('data-id'))));
+      });
+    }
+    
+    // Fungsi untuk memperbarui statistik
+    function updateStats() {
+      totalItemsEl.textContent = items.length;
+      const lowStockCount = items.filter(item => item.stock < 10).length;
+      lowStockEl.textContent = lowStockCount;
+    }
+    
+    // Fungsi untuk menambah item
+    function addItem(item) {
+      // Generate ID baru
+      const newId = items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1;
+      item.id = newId;
+      items.push(item);
+      renderItems();
+    }
+    
+    // Fungsi untuk mengedit item
+    function editItem(id) {
+      const item = items.find(item => item.id === id);
+      if (item) {
+        editingItemId = id;
+        itemName.value = item.name;
+        itemCategory.value = item.category;
+        itemStock.value = item.stock;
+        modalTitle.textContent = 'Edit Barang';
+        itemModal.style.display = 'flex';
+      }
+    }
+    
+    // Fungsi untuk menghapus item
+    function deleteItem(id) {
+      if (confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+        items = items.filter(item => item.id !== id);
+        renderItems();
+      }
+    }
+    
+    // Event listener untuk kategori
+    categoryItems.forEach(item => {
+      item.addEventListener('click', () => {
+        categoryItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        currentCategory = item.getAttribute('data-category');
+        renderItems();
+      });
+    });
+    
+    // Event listener untuk pencarian
+    searchInput.addEventListener('input', () => {
+      currentSearch = searchInput.value;
+      renderItems();
+    });
+    
+    // Event listener untuk tombol tambah barang
+    addItemBtn.addEventListener('click', () => {
+      editingItemId = null;
+      itemForm.reset();
+      modalTitle.textContent = 'Tambah Barang Baru';
+      itemModal.style.display = 'flex';
+    });
+    
+    // Event listener untuk form
+    itemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const itemData = {
+        name: itemName.value,
+        category: itemCategory.value,
+        stock: parseInt(itemStock.value)
+      };
+      
+      if (editingItemId) {
+        // Edit item yang ada
+        const index = items.findIndex(item => item.id === editingItemId);
+        if (index !== -1) {
+          items[index] = { ...items[index], ...itemData };
+        }
+      } else {
+        // Tambah item baru
+        addItem(itemData);
+      }
+      
+      itemModal.style.display = 'none';
+      renderItems();
+    });
+    
+    // Event listener untuk tombol batal
+    cancelBtn.addEventListener('click', () => {
+      itemModal.style.display = 'none';
+    });
+    
+    // Event listener untuk tombol close
+    closeBtn.addEventListener('click', () => {
+      itemModal.style.display = 'none';
+    });
+    
+    // Event listener untuk klik di luar modal
+    window.addEventListener('click', (e) => {
+      if (e.target === itemModal) {
+        itemModal.style.display = 'none';
+      }
+    });
+    
+    // Inisialisasi
+    renderItems();
+  </script>
+</body>
+
+</html>
